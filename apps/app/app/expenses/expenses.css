@@ -1,0 +1,178 @@
+/* Giderler: the Borçlar card and the Yeni gider / Ödeme yap panels. The panels build on gb-form /
+   gb-entry in tallyroll.css. The entry preview and problem list are components/sale-preview.tsx,
+   whose classes live in app/invoices/invoices.css (loaded only on Faturalar); the rules they need
+   are repeated here under .gb-exp until they move to tallyroll.css. */
+
+.panel:has(.gb-exp) {
+  width: min(760px, 100vw);
+}
+.gb-exp select,
+.gb-exp .field input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* An expense line: description, expense account, VAT rate, amount, remove. */
+.gb-exp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 68px 112px 32px;
+  gap: 6px;
+  align-items: center;
+}
+.gb-exp-row.head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.gb-exp-row select,
+.gb-exp-row input,
+.gb-exp-sub select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.gb-exp-row input.num {
+  text-align: right;
+}
+.gb-exp-sub {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.gb-exp-sub select {
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.gb-exp-flags {
+  display: grid;
+  gap: 4px;
+}
+.gb-exp-flags small {
+  margin: -2px 0 6px 46px;
+}
+
+.gb-exp-amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 6px;
+}
+.gb-exp-amount input {
+  text-align: right;
+}
+
+/* The preview: totals, then the entry as it will be posted. */
+.gb-exp-preview {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gb-exp-totals {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  max-width: 340px;
+  margin-left: auto;
+}
+.gb-exp-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.gb-exp-totals dt {
+  color: var(--muted);
+}
+.gb-exp-totals dd {
+  margin: 0;
+}
+
+/* components/sale-preview.tsx inside these panels. */
+.gb-exp .gb-sale-problems {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+}
+.gb-exp .gb-sale-problems .crit {
+  color: var(--crit);
+}
+.gb-exp .gb-sale-problems .warn {
+  color: var(--warn);
+}
+.gb-exp .gb-sale-entry {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.gb-exp .gb-sale-entry.partial .gb-sale-entry-row:not(.head) {
+  opacity: 0.6;
+}
+.gb-exp .gb-sale-entry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 110px;
+  gap: 6px;
+  align-items: baseline;
+}
+.gb-exp .gb-sale-entry-row.head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.gb-exp .gb-sale-entry-row.totals {
+  font-weight: 600;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 6px;
+}
+
+/* Borçlar: one supplier per line. */
+.gb-exp-debts {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+}
+.gb-exp-debts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 110px 64px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.gb-exp-debts li:last-child {
+  border-bottom: 0;
+}
+.gb-exp-debts .btn {
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .gb-exp-row.head {
+    display: none;
+  }
+  .gb-exp-row {
+    grid-template-columns: 68px minmax(0, 1fr) 28px;
+  }
+  .gb-exp-row > :nth-child(1),
+  .gb-exp-row > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .gb-exp-debts li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

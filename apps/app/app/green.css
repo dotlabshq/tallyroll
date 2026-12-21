@@ -1,0 +1,1128 @@
+/* tallyroll's paper language (docs/mock/yesil-serit-4.html, approved 2026-11-20) and the green shell.
+
+   1. The mock's design tokens, light and dark. Dark follows the system unless <html data-theme>
+      says otherwise (@baseworks/ui's ThemeToggle and themeInitScript set it), so every dark rule
+      is written twice, as in @baseworks/ui's tokens.css: under the media query guarded by
+      :not([data-theme="light"]), and under [data-theme="dark"].
+   2. @baseworks/ui's own tokens mapped onto them, so the existing pages (tables, cards, forms,
+      pills, buttons, the SlideOver) take the paper colours without being edited. The mapping sits
+      under `:root:not(#gs-tokens)`: its id makes it outrank @baseworks/ui's dark blocks
+      (`:root:not([data-theme])`, `:root[data-theme]`) whatever the load order, and since its
+      values are var() references they follow the light / dark values of step 1 by themselves.
+      The names @baseworks/ui and the mock share (--bg, --ink, --shadow, --sans, --mono) hold the
+      mock's values; the mock's own values for them live under --gs-* so @baseworks/ui's dark
+      block can never overwrite them.
+   3. The shell: top bar, screens row, menus, the dock for the Asistan panel, the palette, the cari
+      card. Every class is gs-*, so nothing here touches a page's own markup. */
+
+/* ---------- 1. tokens ---------- */
+:root {
+  --gs-bg: #e9e5d9;
+  --gs-ink: #1f2a22;
+  --gs-shadow: 0 1px 2px rgba(40, 40, 20, .08), 0 8px 24px rgba(40, 40, 20, .08);
+  --paper: #fbf9f2;
+  --band: #e5efdf;
+  --slip: #fffdf7;
+  --ink-soft: #5a675d;
+  --pencil: #8d968e;
+  --rule: #cdd6c6;
+  --hole: #e1ddd0;
+  --hole-edge: #cbc6b6;
+  --fold: rgba(60, 55, 30, .07);
+  --green: #2e7a4c;
+  --on-green: #ffffff;
+  --green-wash: rgba(46, 122, 76, .16);
+  --amber: #b8781b;
+  --on-amber: #ffffff;
+  --amber-ink: #7a4c07;
+  --amber-wash: #fbedcc;
+  --flag: #41689e;
+  --stamp: #a8392d;
+  --focus: #1c5cd0;
+  /* A sheet raised above the paper (palette, cari card): opaque, a step lighter. */
+  --raised: color-mix(in srgb, var(--paper) 90%, #fff);
+  --scrim: rgba(6, 10, 7, .66);
+  --barh: 52px;
+  --pw: clamp(330px, 27vw, 420px);
+  --gs-radius: 6px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gs-bg: #0a0e0c;
+    --gs-ink: #dce7de;
+    --gs-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .45);
+    --paper: #0f1913;
+    --band: #14231a;
+    --slip: #18271e;
+    --ink-soft: #9caea1;
+    --pencil: #6d7d72;
+    --rule: #243629;
+    --hole: #070a08;
+    --hole-edge: #1c2a21;
+    --fold: rgba(0, 0, 0, .22);
+    --green: #5cbf86;
+    --on-green: #0b1a11;
+    --green-wash: rgba(92, 191, 134, .18);
+    --amber: #e2a94b;
+    --on-amber: #1d1405;
+    --amber-ink: #f0c879;
+    --amber-wash: rgba(226, 169, 75, .15);
+    --flag: #87a9db;
+    --stamp: #e06c5e;
+    --focus: #8db4ff;
+    --scrim: rgba(0, 0, 0, .72);
+  }
+}
+:root[data-theme="dark"] {
+  --gs-bg: #0a0e0c;
+  --gs-ink: #dce7de;
+  --gs-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .45);
+  --paper: #0f1913;
+  --band: #14231a;
+  --slip: #18271e;
+  --ink-soft: #9caea1;
+  --pencil: #6d7d72;
+  --rule: #243629;
+  --hole: #070a08;
+  --hole-edge: #1c2a21;
+  --fold: rgba(0, 0, 0, .22);
+  --green: #5cbf86;
+  --on-green: #0b1a11;
+  --green-wash: rgba(92, 191, 134, .18);
+  --amber: #e2a94b;
+  --on-amber: #1d1405;
+  --amber-ink: #f0c879;
+  --amber-wash: rgba(226, 169, 75, .15);
+  --flag: #87a9db;
+  --stamp: #e06c5e;
+  --focus: #8db4ff;
+  --scrim: rgba(0, 0, 0, .72);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ---------- 2. @baseworks/ui's tokens on the paper ---------- */
+:root:not(#gs-tokens) {
+  /* the names both use */
+  --bg: var(--gs-bg);
+  --ink: var(--gs-ink);
+  --shadow: var(--gs-shadow);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--mono);
+  /* surfaces: a card is paper on the darker desk; a recessed area is the band, half strength */
+  --surface: var(--paper);
+  --surface2: color-mix(in srgb, var(--band) 55%, var(--paper));
+  --chat-bg: var(--paper);
+  /* text tiers */
+  --muted: var(--ink-soft);
+  --faint: var(--pencil);
+  /* lines: the rule separates; a control's edge is the rule pulled toward the soft ink */
+  --line: var(--rule);
+  --line-strong: color-mix(in srgb, var(--rule) 55%, var(--ink-soft));
+  /* the one thing that acts is green, as the mock's filled buttons */
+  --accent: var(--green);
+  --accent-soft: color-mix(in srgb, var(--green) 11%, transparent);
+  --accent-ink: var(--on-green);
+  /* states */
+  --ok: var(--green);
+  --ok-soft: var(--green-wash);
+  --warn: var(--amber-ink);
+  --warn-soft: var(--amber-wash);
+  --crit: var(--stamp);
+  --crit-soft: color-mix(in srgb, var(--stamp) 13%, transparent);
+  /* shadcn names (tokens.css aliases them to the above; restated so they follow) */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--surface2);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --destructive: var(--crit);
+  --destructive-foreground: var(--accent-ink);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--accent);
+  --radius: var(--gs-radius);
+}
+
+/* ---------- 3. the shell ---------- */
+.gs {
+  min-height: 100vh;
+}
+.gs-skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+.gs-skip:focus {
+  top: 8px;
+}
+.gs-bar :focus-visible,
+.gs-nav :focus-visible,
+.gs-ov :focus-visible,
+.gs-sheet-wrap :focus-visible,
+.gs-dock :focus-visible,
+.gs-skip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.gs kbd,
+.gs-ov kbd {
+  font: 10.5px/1 var(--mono);
+  color: var(--pencil);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 3px 5px;
+  background: var(--paper);
+  white-space: nowrap;
+}
+.gs-iconbtn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  flex: none;
+}
+.gs-iconbtn:hover {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
+/* top bar */
+.gs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--barh);
+  padding: 0 14px 0 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .03);
+}
+.gs-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--ink);
+  border-radius: 4px;
+}
+.gs-brand b {
+  font: 600 15px/1 var(--mono);
+  letter-spacing: .02em;
+}
+.gs-logo {
+  width: 20px;
+  height: 24px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(var(--band) 0 6px, var(--paper) 6px 12px);
+  border: 1px solid var(--rule);
+  position: relative;
+  flex: none;
+}
+.gs-logo::before,
+.gs-logo::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 3px;
+  background: radial-gradient(circle, var(--hole-edge) 1.2px, transparent 1.6px) 0 0/3px 6px repeat-y;
+}
+.gs-logo::before {
+  left: 1px;
+}
+.gs-logo::after {
+  right: 1px;
+}
+.gs-mw {
+  position: relative;
+}
+.gs-orgb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 7px;
+  padding: 4px 8px;
+  cursor: pointer;
+  min-height: 36px;
+  max-width: 100%;
+  color: var(--ink);
+}
+.gs-orgb:hover,
+.gs-orgb[aria-expanded="true"],
+.gs-userb:hover,
+.gs-userb[aria-expanded="true"] {
+  border-color: var(--rule);
+  background: var(--bg);
+}
+.gs-org-n {
+  font-weight: 600;
+  font-size: 13.5px;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-org-r {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.gs-chev {
+  color: var(--pencil);
+  flex: none;
+}
+.gs-date {
+  font-size: 12px;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+.gs-search {
+  flex: 0 1 360px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--pencil);
+  cursor: text;
+  font-size: 13px;
+  min-width: 0;
+}
+.gs-search:hover {
+  border-color: var(--ink-soft);
+}
+.gs-search-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-search kbd {
+  margin-left: auto;
+}
+.gs-bar-r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.gs-bar-slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gs-bar-slot:empty {
+  display: none;
+}
+.gs-asst {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gs-asst kbd {
+  background: transparent;
+  color: inherit;
+  opacity: .7;
+  border-color: currentColor;
+}
+.gs-asst[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink);
+}
+.gs-userb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 7px;
+  padding: 3px 8px 3px 4px;
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.gs-ini {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--band);
+  border: 1px solid var(--rule);
+  font: 600 10.5px/1 var(--mono);
+  color: var(--ink);
+}
+.gs-un {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-menu-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* menus */
+.gs-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 230px;
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: 4px;
+  list-style: none;
+  margin: 0;
+  z-index: 70;
+  color: var(--ink);
+}
+.gs-menu[hidden] {
+  display: none;
+}
+.gs-menu.right {
+  left: auto;
+  right: 0;
+}
+.gs-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  padding: 8px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 36px;
+  color: var(--ink);
+}
+.gs-menu button:hover,
+.gs-menu button:focus-visible {
+  background: var(--band);
+}
+.gs-menu .gs-mk {
+  width: 14px;
+  flex: none;
+  color: var(--green);
+  font-weight: 700;
+}
+.gs-menu .gs-ml {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-menu button small {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--pencil);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.gs-msep {
+  border-top: 1px solid var(--rule);
+  margin: 4px 0;
+}
+.gs-mh {
+  font: 10px/1.3 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--pencil);
+  padding: 8px 10px 4px;
+}
+
+/* the screens row */
+.gs-nav {
+  background: color-mix(in srgb, var(--paper) 55%, var(--bg));
+  border-bottom: 1px solid var(--rule);
+  padding: 0 24px;
+}
+.gs-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 1160px;
+}
+.gs-nav li {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.gs-nav a {
+  display: block;
+  padding: 9px 0 7px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.gs-nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gs-nav li.on a {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+.gs-nav-sub {
+  width: 20px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--pencil);
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+.gs-nav-sub:hover,
+.gs-nav-sub[aria-expanded="true"] {
+  border-color: var(--rule);
+  color: var(--ink);
+  background: var(--paper);
+}
+.gs-nav .gs-menu {
+  min-width: 190px;
+}
+
+/* the narrow screens' sheet of screens */
+.gs-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+}
+.gs-sheet-back {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.gs-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(340px, 88vw);
+  background: var(--raised);
+  border-right: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  box-shadow: 10px 0 40px rgba(0, 0, 0, .3);
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+.gs-sheet-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.gs-sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gs-sheet-list > li {
+  border-top: 1px dotted var(--rule);
+  padding: 4px 0;
+}
+.gs-sheet-list > li:first-child {
+  border-top: 0;
+}
+.gs-sheet-list a {
+  display: block;
+  padding: 8px 8px;
+  border-radius: 5px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.gs-sheet-list a small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--pencil);
+}
+.gs-sheet-list li.on > a {
+  font-weight: 600;
+}
+.gs-sheet-list a[aria-current="page"] {
+  background: var(--band);
+  box-shadow: inset 3px 0 0 var(--ink);
+  font-weight: 600;
+}
+.gs-sheet-list ul {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0 0 0 12px;
+}
+.gs-sheet-list ul a {
+  font-size: 13px;
+  padding: 6px 8px;
+  color: var(--ink-soft);
+}
+
+/* the page and the dock for the right-hand panels */
+.gs-main {
+  min-width: 0;
+}
+.gs-main > .content:focus {
+  outline: none;
+}
+.gs-dock {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-left: 20px;
+  color: var(--ink);
+}
+/* the punched edge of the mock's panel */
+.gs-dock::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  background-image: radial-gradient(circle, var(--hole) 0 3.6px, var(--hole-edge) 3.6px 4.6px, transparent 5px);
+  background-size: 20px 24px;
+  background-position: center 12px;
+  background-repeat: repeat-y;
+  border-right: 1px dashed var(--rule);
+  border-left: 1px solid var(--rule);
+}
+.gs-dock > * {
+  flex: 1;
+  min-height: 0;
+}
+.gs-dock-back {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .gs-body.gs-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--pw);
+    align-items: start;
+  }
+  /* The panel can ask for the wide dock with data-wide="true" on its root. */
+  .gs-body.gs-open:has(.gs-dock > [data-wide="true"]) {
+    --pw: min(620px, 44vw);
+  }
+  .gs-dock {
+    display: none;
+    position: sticky;
+    top: var(--barh);
+    height: calc(100vh - var(--barh));
+    z-index: 30;
+    box-shadow: -6px 0 18px -14px rgba(0, 0, 0, .35);
+  }
+  .gs-open .gs-dock {
+    display: flex;
+  }
+}
+@media (max-width: 1199.98px) {
+  .gs-dock {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100vw);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, .28);
+    transform: translateX(102%);
+    visibility: hidden;
+    transition: transform .26s ease, visibility 0s .26s;
+    z-index: 75;
+  }
+  .gs-dock:has(> [data-wide="true"]) {
+    width: min(640px, 100vw);
+  }
+  .gs-open .gs-dock {
+    transform: none;
+    visibility: visible;
+    transition: transform .26s ease;
+  }
+  .gs-open .gs-dock-back {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 24, 20, .35);
+    z-index: 74;
+  }
+}
+
+/* the stand-in Asistan panel (green-assistant.tsx), until the real one lands */
+.gs-asst-stub {
+  display: flex;
+  flex-direction: column;
+}
+.gs-asst-stub-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.gs-asst-stub-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.gs-asst-stub-head h2 {
+  font: 600 14.5px/1.15 var(--sans);
+  margin: 0;
+}
+.gs-asst-stub-head p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--pencil);
+}
+.gs-asst-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(var(--band) 0 4px, var(--paper) 4px 8px);
+  border: 1.5px solid var(--green);
+  flex: none;
+}
+.gs-asst-stub-body {
+  padding: 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* overlays: the palette and the cari card. Raised a step above the page and outlined, over a dark
+   blurred scrim, so a card never melts into the paper behind it (dark mode especially). */
+.gs-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 11vh 16px 16px;
+  color: var(--ink);
+}
+.gs-pal,
+.gs-ccard {
+  background: var(--raised);
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  width: min(620px, 100%);
+  border-radius: 6px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  position: relative;
+  overflow: hidden;
+}
+.gs-pal::before,
+.gs-ccard::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 10px);
+  opacity: .8;
+}
+.gs-pal-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+}
+.gs-pal-in input,
+.gs-pal-in input:not([type=checkbox]):not([type=radio]) {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 16px/1.4 var(--sans);
+  color: var(--ink);
+  outline: none;
+  padding: 4px 0;
+  border-radius: 0;
+}
+.gs-pal-in input::placeholder {
+  color: var(--pencil);
+}
+#gs-pal-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: min(440px, 58vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gs-po {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.gs-po[aria-selected="true"] {
+  background: var(--band);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.gs-po .pl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-po .ps {
+  color: var(--ink-soft);
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.gs-po .pk {
+  margin-left: auto;
+  font: 11px var(--mono);
+  color: var(--pencil);
+  flex: none;
+  padding-left: 8px;
+}
+.gs-pal-empty {
+  padding: 16px 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.gs-pal-foot {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--rule);
+  font: 11px var(--mono);
+  color: var(--pencil);
+}
+.gs-ccard {
+  width: min(560px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+}
+.gs-cc-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 14px 4px 18px;
+}
+.gs-kind {
+  font: 600 10px/1 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--pencil);
+}
+.gs-cc-h h2 {
+  margin: 4px 0 0;
+  font: 600 19px/1.2 var(--sans);
+  word-break: break-word;
+}
+.gs-cc-h h2:focus {
+  outline: none;
+}
+.gs-cc-h h2:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.gs-cc-b {
+  padding: 4px 18px 16px;
+}
+.gs-cc-b h3 {
+  margin: 14px 0 4px;
+  font: 600 12px var(--sans);
+  color: var(--ink-soft);
+}
+.gs-cc-wait,
+.gs-cc-err {
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.gs-cc-err {
+  color: var(--stamp);
+  font-weight: 600;
+}
+.gs-sent {
+  font-size: 14.5px;
+  line-height: 1.45;
+  margin: 4px 0 8px;
+}
+.gs-late {
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+/* two-sided bar: left = they owe you, right = you owe them (hatched, so it is never colour alone) */
+.gs-tb {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  height: 14px;
+  margin: 8px 0 4px;
+}
+.gs-tb .c {
+  width: 1px;
+  height: 14px;
+  background: var(--ink-soft);
+}
+.gs-tb .l,
+.gs-tb .r {
+  height: 8px;
+  display: flex;
+}
+.gs-tb .l {
+  justify-content: flex-end;
+}
+.gs-tb .l i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 2px 0 0 2px;
+}
+.gs-tb .r i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(135deg, var(--ink-soft) 0 2px, transparent 2px 4px);
+  border: 1px solid var(--ink-soft);
+  border-left: 0;
+  border-radius: 0 2px 2px 0;
+}
+.gs-tbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--pencil);
+  margin-bottom: 6px;
+}
+.gs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12.5px;
+}
+.gs-list li {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px dotted var(--rule);
+  align-items: baseline;
+}
+.gs-list li:first-child {
+  border-top: 0;
+}
+.gs-list .d {
+  font: 11px var(--mono);
+  color: var(--pencil);
+}
+.gs-list .num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.gs-list em {
+  grid-column: 2/-1;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.gs-list em.late {
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+.gs-cc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.gs-btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 34px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.gs-btn:hover {
+  border-color: var(--ink-soft);
+}
+.gs-btn.fill {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-green);
+  font-weight: 600;
+}
+.gs-cc-acc {
+  font: 12px var(--mono);
+  color: var(--ink-soft);
+  margin: 14px 0 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  word-break: break-word;
+}
+.gs-cc-acc-l {
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--pencil);
+  margin-right: 4px;
+}
+
+/* the bar, narrowing (the mock's breakpoints) */
+@media (max-width: 1199px) {
+  .gs-date {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .gs-un {
+    display: none;
+  }
+  .gs-search {
+    flex: 1 1 200px;
+  }
+}
+@media (max-width: 900px) {
+  .gs-nav {
+    display: none;
+  }
+  .gs-menu-btn {
+    display: inline-flex;
+  }
+}
+@media (max-width: 760px) {
+  .gs-org-r,
+  .gs-asst kbd,
+  .gs-menu-btn span {
+    display: none;
+  }
+  .gs-search-t,
+  .gs-search kbd {
+    display: none;
+  }
+  .gs-search {
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 640px) {
+  .gs-bar {
+    position: relative;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 10px;
+    gap: 6px 8px;
+  }
+  .gs-brand b {
+    font-size: 13px;
+  }
+  .gs-orgb {
+    padding: 4px 6px;
+    order: 4;
+  }
+  .gs-org-n {
+    max-width: 15ch;
+  }
+  .gs-bar-r {
+    margin-left: auto;
+  }
+  .gs-search {
+    order: 5;
+    flex: 1 1 0;
+    margin: 0;
+  }
+  .gs-search-t {
+    display: inline;
+  }
+  .gs-asst span {
+    display: none;
+  }
+  .gs-asst {
+    padding: 0 9px;
+  }
+  .gs-ov {
+    padding: 4vh 10px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-dock,
+  .gs-open .gs-dock {
+    transition: none;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@tallyroll/flows",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "How a sale, a payment, an expense or a supplier payment becomes records in the shared services plus a balanced journal entry. Pure planners behind a country pack, thin runners over the service clients.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@baseworks/catalog": "1.0.1",
+    "@baseworks/customers": "0.8.1",
+    "@baseworks/invoice": "1.2.2",
+    "@baseworks/ledger": "1.1.3",
+    "@baseworks/pay": "1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "~6.0.3"
+  }
+}

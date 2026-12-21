@@ -1,0 +1,492 @@
+/* The Asistan panel (components/assistant-panel.tsx), after the approved mock's right panel
+   (docs/mock/yesil-serit-4.html, .pn-*). Every class is as-*. The tokens are the mock's names,
+   defined in app/green.css; each use carries a fallback so the panel reads right without it.
+   Inside the shell's dock (.gs-dock) the dock gives the paper, the punched edge and the position;
+   anywhere else the panel stands on its own as a fixed right column. */
+
+.as-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--paper, #fbf9f2);
+  color: var(--ink, #1f2a22);
+  font: 15px/1.45 var(--sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+/* on its own, without the shell's dock */
+:not(.gs-dock) > .as-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  z-index: 70;
+  border-left: 1px solid var(--rule, #cdd6c6);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, .18);
+}
+:not(.gs-dock) > .as-panel[data-wide="true"] {
+  width: min(640px, 100vw);
+}
+:not(.gs-dock) > .as-panel[data-open="false"] {
+  display: none;
+}
+.as-panel button {
+  font: inherit;
+  color: inherit;
+}
+.as-panel :focus-visible {
+  outline: 2px solid var(--focus, #1c5cd0);
+  outline-offset: 2px;
+}
+.as-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* header */
+.as-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-bottom: 1px solid var(--rule, #cdd6c6);
+}
+.as-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(var(--band, #e5efdf) 0 4px, var(--paper, #fbf9f2) 4px 8px);
+  border: 1.5px solid var(--green, #2e7a4c);
+  flex: none;
+}
+.as-ht {
+  flex: 1;
+  min-width: 0;
+}
+.as-ht h2 {
+  font: 600 14.5px/1.15 var(--sans, system-ui, sans-serif);
+  margin: 0;
+}
+.as-ht h2:focus {
+  outline: none;
+}
+.as-ht p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--pencil, #8d968e);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.as-iconbtn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink-soft, #5a675d) !important;
+  flex: none;
+}
+.as-iconbtn:hover {
+  border-color: var(--rule, #cdd6c6);
+  color: var(--ink, #1f2a22) !important;
+}
+.as-iconbtn[aria-pressed="true"] {
+  border-color: var(--ink-soft, #5a675d);
+  color: var(--ink, #1f2a22) !important;
+  background: var(--band, #e5efdf);
+}
+
+/* the slim toolbar */
+.as-tool {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 14px;
+  border-bottom: 1px dashed var(--rule, #cdd6c6);
+}
+.as-tool .as-sp {
+  flex: 1;
+}
+.as-conv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--rule, #cdd6c6);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--ink-soft, #5a675d);
+  min-height: 28px;
+}
+.as-conv b {
+  font-weight: 600;
+  color: var(--ink, #1f2a22);
+}
+.as-sqbtn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule, #cdd6c6);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-soft, #5a675d) !important;
+}
+.as-sqbtn:hover {
+  border-color: var(--ink-soft, #5a675d);
+  color: var(--ink, #1f2a22) !important;
+}
+
+/* the conversation */
+.as-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 14px 18px;
+  min-height: 0;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.as-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.as-who {
+  display: block;
+  font: 600 9.5px/1 var(--mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--pencil, #8d968e);
+  margin-bottom: 6px;
+}
+.as-ag {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.as-ag p {
+  margin: 0 0 6px;
+}
+.as-mc {
+  font: 11.5px/1.3 var(--mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  background: var(--band, #e5efdf);
+  border: 1px solid var(--rule, #cdd6c6);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.as-me {
+  align-self: flex-end;
+  max-width: 88%;
+  background: var(--band, #e5efdf);
+  border-top: 2px dashed var(--rule, #cdd6c6);
+  padding: 7px 12px 9px;
+  border-radius: 3px;
+  font-size: 13.5px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+.as-me p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.as-div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 10.5px/1 var(--mono, ui-monospace, Menlo, monospace);
+  color: var(--pencil, #8d968e);
+  letter-spacing: .02em;
+}
+.as-div::before,
+.as-div::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule, #cdd6c6);
+}
+.as-div span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.as-div svg {
+  width: 11px;
+  height: 11px;
+  color: var(--green, #2e7a4c);
+}
+.as-typing {
+  font-size: 13px;
+  color: var(--pencil, #8d968e);
+  font-style: italic;
+}
+
+/* a question: a slip in the conversation, with its answers */
+.as-q {
+  background: var(--slip, #fffdf7);
+  border-top: 2px dashed var(--rule, #cdd6c6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 4px 12px rgba(0, 0, 0, .06);
+  padding: 10px 12px 12px;
+  border-radius: 3px;
+  margin: 6px 0 4px;
+  transform: rotate(-.2deg);
+}
+.as-q .q {
+  margin: 0 0 9px;
+  font-size: 13.5px;
+}
+.as-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.as-opt {
+  border: 1px solid var(--rule, #cdd6c6);
+  background: var(--paper, #fbf9f2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12.5px !important;
+  cursor: pointer;
+  min-height: 32px;
+  text-align: left;
+}
+.as-opt:hover {
+  border-color: var(--ink-soft, #5a675d);
+}
+.as-opt.primary {
+  border-color: var(--green, #2e7a4c);
+  color: var(--green, #2e7a4c) !important;
+  font-weight: 600;
+}
+.as-opt.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft, #5a675d) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.as-opt:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.as-free {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.as-free input {
+  flex: 1 1 140px;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink-soft, #5a675d);
+  background: transparent;
+  color: var(--ink, #1f2a22);
+  font: 14px var(--sans, system-ui, sans-serif);
+  padding: 6px 2px;
+}
+.as-free input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--focus, #1c5cd0);
+}
+.as-plan {
+  margin-top: 8px;
+}
+.as-ans {
+  font-size: 12.5px;
+  color: var(--ink-soft, #5a675d);
+  margin: 4px 0 0 !important;
+}
+.as-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 0 !important;
+}
+.as-link {
+  color: var(--flag, #41689e);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12.5px;
+}
+.as-ex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 2px 0 6px;
+}
+.as-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid var(--rule, #cdd6c6);
+  border-radius: 3px;
+  background: var(--paper, #fbf9f2);
+  font-size: 12px !important;
+  line-height: 1.2;
+  cursor: pointer;
+  text-align: left;
+}
+.as-chip:hover {
+  border-color: var(--ink-soft, #5a675d);
+}
+
+/* Sizi bekleyen N soru */
+.as-queue {
+  margin: 0 0 14px;
+  border: 1.5px solid var(--amber, #b8781b);
+  background: var(--amber-wash, #fbedcc);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.as-queue h3 {
+  margin: 0 0 4px;
+  font: 600 12.5px/1.3 var(--sans, system-ui, sans-serif);
+  color: var(--amber-ink, #7a4c07);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.as-qmark {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--amber, #b8781b);
+  color: var(--on-amber, #fff);
+  font: 700 10px/1 var(--mono, ui-monospace, Menlo, monospace);
+  flex: none;
+}
+.as-queue ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.as-queue li {
+  border-top: 1px dotted color-mix(in srgb, var(--amber, #b8781b) 50%, transparent);
+}
+.as-queue li:first-child {
+  border-top: 0;
+}
+.as-pq {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12.5px !important;
+  border-radius: 3px;
+}
+.as-pq .n {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.as-pq .x {
+  color: var(--amber-ink, #7a4c07);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.as-queue .as-q {
+  margin: 2px 0 8px;
+}
+
+/* the input, pinned at the bottom */
+.as-say {
+  padding: 10px 12px 10px 14px;
+  border-top: 1px solid var(--rule, #cdd6c6);
+  background: var(--paper, #fbf9f2);
+}
+.as-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  border: 1.5px solid var(--rule, #cdd6c6);
+  border-radius: 14px;
+  background: var(--slip, #fffdf7);
+  padding: 4px 4px 4px 14px;
+}
+.as-field:focus-within {
+  border-color: var(--focus, #1c5cd0);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus, #1c5cd0) 22%, transparent);
+}
+.as-field textarea {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: 14.5px/1.35 var(--sans, system-ui, sans-serif);
+  color: var(--ink, #1f2a22);
+  padding: 9px 0;
+  outline: none !important;
+  min-width: 0;
+  resize: none;
+  max-height: 8.5em;
+}
+.as-field textarea::placeholder {
+  color: var(--pencil, #8d968e);
+}
+.as-send {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--ink, #1f2a22);
+  color: var(--paper, #fbf9f2) !important;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.as-send:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.as-hint {
+  margin: 6px 2px 0;
+  font-size: 11px;
+  color: var(--pencil, #8d968e);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-q {
+    transform: none;
+  }
+}
+
+/* the real agent (components/assistant-agent.tsx): the panel package's root keeps the panel's
+   own box, and its view fills what is left under the header */
+.ag-scope {
+  display: contents;
+}
+.ag-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ag-view > * {
+  flex: 1;
+  min-height: 0;
+}

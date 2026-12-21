@@ -1,0 +1,91 @@
+/* Tahsilatlar: the "Yeni tahsilat" panel. Builds on gb-form / gb-entry in tallyroll.css. */
+
+.panel:has(.gb-pay) {
+  width: min(720px, 100vw);
+}
+.gb-pay select,
+.gb-pay .field input {
+  width: 100%;
+  min-width: 0;
+}
+.gb-pay-amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 6px;
+}
+.gb-pay-amount input {
+  text-align: right;
+}
+.gb-pay-section {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.gb-pay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gb-pay-invoices,
+.gb-pay-alloc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.gb-pay-invoices li {
+  display: grid;
+  grid-template-columns: 20px 56px 90px 1fr 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+.gb-pay-alloc li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 110px;
+  gap: 8px;
+  align-items: baseline;
+}
+.gb-pay-sale {
+  display: grid;
+  gap: 12px;
+}
+.gb-pay-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 13.5px;
+}
+.gb-pay-lines {
+  font-size: 13px;
+}
+.gb-pay-lines .gb-entry-row {
+  grid-template-columns: minmax(0, 1fr) 110px 110px;
+}
+.gb-pay-problems {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.gb-pay-problems .crit,
+.gb-pay-problems.crit {
+  color: var(--crit);
+}
+.gb-pay-problems .warn {
+  color: var(--warn);
+}
+@media (max-width: 560px) {
+  .gb-pay-invoices li {
+    grid-template-columns: 20px 48px 1fr 1fr;
+  }
+  .gb-pay-invoices li > .cell-sub {
+    display: none;
+  }
+}

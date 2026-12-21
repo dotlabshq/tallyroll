@@ -1,0 +1,341 @@
+# tallyroll's local realm: the shared baseworks services behind one gateway origin, as on Flect.
+# Shape shared with the other baseworks products. tallyroll writes none of
+# these services; it runs their published images.
+#
+#   selfhost/secrets.sh                                # writes selfhost/.env once
+#   docker compose -f selfhost/docker-compose.yml up -d --wait   (or: just realm)
+#   open http://localhost:4931
+#
+# Ports: gateway 4931, the api (local process) 4932, the app (local process) 4933, the realm 39xx.
+# Own project name and volume: it runs beside the driptab, quillpath and clave realms.
+name: tallyroll-realm
+services:
+  gateway:
+    image: traefik:v3.6.2
+    command:
+      - --entrypoints.web.address=:4931
+      # The directory, not the file: an edited routes.yml is a new inode (driptab's note).
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --log.level=WARN
+    volumes: ["./traefik:/etc/traefik/dynamic:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:4931:4931"]
+    depends_on: [auth]
+    restart: unless-stopped
+
+  # The realm's event store: org, iam (tenant `platform`) and ledger (tenant = org id).
+  foldbase:
+    image: ghcr.io/dotlabshq/foldbase:0.5.1
+    environment:
+      PORT: "3001"
+      DB_URL: "file:/home/nonroot/realm.db"
+      FOLDBASE_AUTH: service-jwt
+      FOLDBASE_JWT_SECRET: ${FOLDBASE_JWT_SECRET:?run selfhost/secrets.sh}
+    volumes: ["foldbase-data:/home/nonroot"]
+    ports: ["127.0.0.1:3901:3001"]
+    restart: unless-stopped
+
+  # Organizations, members, roles and the PDP every service asks.
+  org:
+    image: ghcr.io/dotlabshq/org-service:0.17.1
+    platform: linux/amd64 # published for amd64 only; emulated on Apple silicon
+    depends_on: [foldbase]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${ORG_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      IAM_SERVICE_URL: http://iam:3000
+      AUTH_URL: http://auth:3000/api
+      ORG_AUTH_CLIENT_SECRET: ${ORG_AUTH_SECRET:?run selfhost/secrets.sh}
+      APP_PUBLIC_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      REALM_UI_NAME: tallyroll
+      REALM_UI_HOME_URL: /app
+      # tallyroll's api registers the app "tallyroll" as its own service identity.
+      ORG_APP_REGISTRARS: tallyroll:tallyroll-api,agent:agent
+    ports: ["127.0.0.1:3906:3000"]
+    restart: unless-stopped
+
+  # People, agents, API tokens and the organizations' keys.
+  iam:
+    image: ghcr.io/dotlabshq/iam-service:0.12.3
+    platform: linux/amd64
+    depends_on: [foldbase, org]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${IAM_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      APP_PUBLIC_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      REALM_UI_NAME: tallyroll
+      REALM_UI_HOME_URL: /app
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_URL: http://auth:3000/api
+      IAM_SERVICE_CLIENT_SECRET: ${IAM_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3907:3000"]
+    restart: unless-stopped
+
+  # Sign-in and the only token issuer. Dev mode: auth's own password form, one account.
+  # MCP sign-in: auth issues OAuth tokens for tallyroll's MCP endpoint and lets tallyroll's api
+  # exchange them for realm tokens.
+  auth:
+    image: ghcr.io/dotlabshq/auth-service:2.8.1
+    platform: linux/amd64
+    depends_on: [iam, org]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      APP_PUBLIC_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      REALM_UI_NAME: tallyroll
+      REALM_UI_HOME_URL: /app
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?run selfhost/secrets.sh}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?run selfhost/secrets.sh}
+      AUTH_DEV_MODE: "1"
+      AUTH_DEV_USER: ${AUTH_DEV_USER:-admin}
+      AUTH_DEV_PASSWORD: ${AUTH_DEV_PASSWORD:?run selfhost/secrets.sh}
+      OIDC_REDIRECT_URI: ${TALLYROLL_ORIGIN:-http://localhost:4931}/auth/oidc/callback
+      OIDC_POST_LOGOUT_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      IAM_SERVICE_URL: http://iam:3000
+      ORG_SERVICE_URL: http://org:3000
+      # Every service that calls auth as itself (/service-token).
+      AUTH_SERVICE_CLIENTS: iam:${IAM_AUTH_SECRET},org-service:${ORG_AUTH_SECRET},ledger:${LEDGER_AUTH_SECRET},customers:${CUSTOMERS_AUTH_SECRET},catalog:${CATALOG_AUTH_SECRET},pay:${PAY_AUTH_SECRET},invoice:${INVOICE_AUTH_SECRET},billing:${BILLING_AUTH_SECRET},tallyroll-api:${TALLYROLL_API_AUTH_SECRET},agent:${AGENT_AUTH_SECRET:-unset-run-secrets-sh}
+      AUTH_MCP_RESOURCES: ${TALLYROLL_ORIGIN:-http://localhost:4931}/v1/mcp
+      AUTH_OAUTH_EXCHANGERS: tallyroll-api
+      # agent-service connects a person to tallyroll's MCP server with their consent
+      # (authorization code + PKCE, private_key_jwt). secrets.sh writes the entry, which holds only
+      # the public half of its key. Empty until then: no OAuth client is pre-registered.
+      AUTH_OAUTH_CLIENTS: ${AUTH_OAUTH_CLIENTS:-}
+    ports: ["127.0.0.1:3903:3000"]
+    restart: unless-stopped
+
+  # The books: chart of accounts (THP), balanced entries, bank statements, mizan, kebir,
+  # yevmiye, KDV. Tenant = org id. Registers its actions with org as app `ledger`.
+  ledger:
+    # 1.1.0-local: built on this machine from ledger-service's unreleased main (multi-currency,
+    # periods, assertions, statements, standard chart). Not pushed. Back to a published tag once
+    # 1.1.0 is released:
+    #   (baseworks-ts) docker build --platform linux/amd64 -f projects/ledger-service/Dockerfile.workspace \
+    #                    -t ghcr.io/dotlabshq/ledger-service:1.1.0-local .
+    image: ghcr.io/dotlabshq/ledger-service:${LEDGER_VERSION:-1.1.2}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${LEDGER_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      AUTH_URL: http://auth:3000/api
+      ORG_SERVICE_URL: http://org:3000
+      APP_PUBLIC_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      LEDGER_SERVICE_CLIENT_SECRET: ${LEDGER_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3914:3000"]
+    restart: unless-stopped
+
+  # The shared product services tallyroll shows and composes (decision 12), as in driptab's realm.
+  # Each registers its actions with org under its app name with its own client at auth.
+  # Who the organization trades with: customers (and, with a role, suppliers).
+  customers:
+    image: ghcr.io/dotlabshq/customers-service:${CUSTOMERS_VERSION:-0.9.0}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${CUSTOMERS_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      AUTH_URL: http://auth:3000/api
+      ORG_SERVICE_URL: http://org:3000
+      CUSTOMERS_SERVICE_CLIENT_SECRET: ${CUSTOMERS_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3908:3000"]
+    restart: unless-stopped
+
+  # What the organization sells: products, SKUs, list prices.
+  catalog:
+    image: ghcr.io/dotlabshq/catalog-service:${CATALOG_VERSION:-1.0.0}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth]
+    environment: &product-service
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${CATALOG_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      AUTH_URL: http://auth:3000/api
+      ORG_SERVICE_URL: http://org:3000
+      CUSTOMERS_SERVICE_URL: http://customers:3000
+      CATALOG_SERVICE_CLIENT_SECRET: ${CATALOG_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3909:3000"]
+    restart: unless-stopped
+
+  # What the organization collected; idempotent by key.
+  pay:
+    image: ghcr.io/dotlabshq/pay-service:${PAY_VERSION:-1.1.0}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth, customers]
+    environment:
+      <<: *product-service
+      FOLDBASE_TOKEN: ${PAY_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      INVOICE_SERVICE_URL: http://invoice:3000
+      PAY_SERVICE_CLIENT_SECRET: ${PAY_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3911:3000"]
+    restart: unless-stopped
+
+  # What the organization billed: draft, finalize (numbered), record a payment, void.
+  invoice:
+    image: ghcr.io/dotlabshq/invoice-service:${INVOICE_VERSION:-1.2.0}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth, customers]
+    environment:
+      <<: *product-service
+      FOLDBASE_TOKEN: ${INVOICE_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      INVOICE_SERVICE_CLIENT_SECRET: ${INVOICE_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3912:3000"]
+    restart: unless-stopped
+
+  # Plans and subscriptions; a period close raises invoices in invoice-service.
+  billing:
+    image: ghcr.io/dotlabshq/billing-service:${BILLING_VERSION:-1.2.0}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth, customers, invoice]
+    environment:
+      <<: *product-service
+      FOLDBASE_TOKEN: ${BILLING_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
+      INVOICE_SERVICE_URL: http://invoice:3000
+      BILLING_SERVICE_CLIENT_SECRET: ${BILLING_AUTH_SECRET:?run selfhost/secrets.sh}
+    ports: ["127.0.0.1:3913:3000"]
+    restart: unless-stopped
+
+  # ── The agent behind the Asistan panel (decision 20; baseworks ADR 0008) ───────────────────────
+  # Under the `agent` profile: `just realm` leaves these alone, `just realm-agent` brings them up.
+  # The images are local builds (nothing is published yet): baseworks-ts/projects/agent-service
+  # and agent-runtime. Secrets come from selfhost/secrets.sh like the rest.
+  #
+  #   browser ─ gateway ─► agent (public :3031)          agent (runtime :3032) ◄─ agent-runtime-1
+  #                                                             on `agent-rt` only        │
+  #                                          agent-egress (allow-list) ◄──────────────────┘ ─► model hosts
+
+  # Control plane, in realm mode: real auth-service, org-service and foldbase. Its public listener
+  # is behind the gateway (/v1/agent, /agent/ws, /oauth/callback); its runtime listener (:3032) is
+  # reachable on `agent-rt` only and is never routed. Holds no Docker socket.
+  agent:
+    profiles: [agent]
+    image: ${AGENT_SERVICE_IMAGE:-agent-service:0.1.0}
+    platform: linux/amd64
+    depends_on: [foldbase, org, auth]
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "3031"
+      AGENT_RUNTIME_PORT: "3032"
+      FOLDBASE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${AGENT_FOLDBASE_TOKEN:-}
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AUTH_AUDIENCE: tallyroll
+      AUTH_URL: http://auth:3000/api
+      ORG_SERVICE_URL: http://org:3000
+      AGENT_SERVICE_CLIENT_ID: agent
+      AGENT_SERVICE_CLIENT_SECRET: ${AGENT_AUTH_SECRET:-}
+      # Connections (sealed refresh tokens), handles, used tickets: on the agent-data volume.
+      AGENT_DB_URL: file:/data/agent.db
+      AGENT_ENCRYPT_KEY: ${AGENT_ENCRYPT_KEY:-}
+      AGENT_TICKET_KEY: ${AGENT_TICKET_KEY:-}
+      # One runtime in this deployment; each has its own id and token.
+      AGENT_RUNTIMES: rt-1:${AGENT_RUNTIME_TOKEN:-}
+      # service id : app. tallyroll-api may register and read the profile of app tallyroll.
+      AGENT_PROFILE_REGISTRARS: tallyroll-api:tallyroll
+      AGENT_ALLOWED_ORIGINS: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AGENT_PUBLIC_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AGENT_PUBLIC_WS_URL: ${TALLYROLL_WS_ORIGIN:-ws://localhost:4931}/agent/ws
+      AGENT_DEFAULT_RETURN_URL: ${TALLYROLL_ORIGIN:-http://localhost:4931}/app
+      # Where a session's CLI reaches the MCP proxy: the runtime listener, by name on `agent-rt`.
+      AGENT_PROXY_BASE_URL: http://agent:3032
+      # The OAuth client `agent-service` at auth (AUTH_OAUTH_CLIENTS there holds the public key).
+      # Everything public stays public (issuer, authorize URL); what this service itself fetches
+      # (discovery, token, revoke, keys) goes to the gateway by its name inside the realm, since
+      # the local origin is localhost.
+      AGENT_OAUTH_PRIVATE_KEY: ${AGENT_OAUTH_PRIVATE_KEY:-}
+      AGENT_OAUTH_KID: agent-1
+      AGENT_AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
+      AGENT_AUTH_INTERNAL_URL: http://gateway:4931
+      # The MCP resource a grant is for is the public URL; the proxy fetches it through the gateway.
+      AGENT_MCP_INTERNAL: ${TALLYROLL_ORIGIN:-http://localhost:4931}/v1/mcp=http://gateway:4931/v1/mcp
+      AGENT_OAUTH_REDIRECT_URI: ${TALLYROLL_ORIGIN:-http://localhost:4931}/oauth/callback
+      # Subscription sign-in from the panel; `off` leaves API keys only.
+      AGENT_SIGN_IN: ${AGENT_SIGN_IN:-on}
+    volumes: ["agent-data:/data"]
+    networks: [default, agent-rt]
+    ports: ["127.0.0.1:3915:3031"]
+    restart: unless-stopped
+
+  # The only way out for a runtime: a forward proxy that allows the model providers' hosts
+  # (infra/agent/egress-allow.txt) and answers 403 for anything else. Its decisions are logged.
+  agent-egress:
+    profiles: [agent]
+    image: node:22-alpine
+    command: ["node", "/proxy/egress-proxy.mjs"]
+    environment:
+      ALLOW: ${AGENT_EGRESS_ALLOW:-api.anthropic.com,platform.claude.com,chatgpt.com,auth.openai.com,api.openai.com}
+      LOG_FILE: /egress-log/decisions.jsonl
+    volumes: ["../infra/agent:/proxy:ro", "agent-egress-log:/egress-log"]
+    networks: [agent-rt, agent-out]
+    restart: unless-stopped
+
+  # Where Claude Code and Codex run: one container for one organization, with its own volume (the
+  # model sign-in, the sessions, a workspace). No inbound port. On `agent-rt` only, which is
+  # internal: it reaches the agent service's runtime listener and the egress proxy, nothing else.
+  agent-runtime-1:
+    profiles: [agent]
+    # baseworks' agent-runtime plus tallyroll's tools (infra/agent/runtime/Dockerfile).
+    image: ${AGENT_RUNTIME_IMAGE:-tallyroll-agent-runtime:0.1.0}
+    platform: linux/amd64
+    depends_on: [agent, agent-egress]
+    environment:
+      RUNTIME_ID: rt-1
+      RUNTIME_TOKEN: ${AGENT_RUNTIME_TOKEN:-}
+      AGENT_SERVICE_URL: ws://agent:3032/runtime/ws
+      # tallyroll's role and skill, in Crux layout (infra/agent/crux).
+      CRUX_BUNDLE_DIR: /crux-bundle
+      # The CLIs' own web tools cannot work behind the egress allow-list; off, so the agent does
+      # not ask the person to allow a fetch that will fail (the role says there is no internet).
+      AGENT_WEB_TOOLS: "off"
+      HTTP_PROXY: http://agent-egress:3128
+      HTTPS_PROXY: http://agent-egress:3128
+      NO_PROXY: agent,127.0.0.1,localhost,::1
+    volumes: ["agent-runtime-1:/home/agent", "../infra/agent/crux:/crux-bundle:ro"]
+    networks: [agent-rt]
+    mem_limit: 2g
+    cpus: 1.0
+    pids_limit: 512
+    restart: unless-stopped
+
+networks:
+  # Runtimes, the agent service's runtime listener and the egress proxy. No route out.
+  agent-rt: { internal: true }
+  # The egress proxy's way to the internet.
+  agent-out: {}
+
+volumes:
+  foldbase-data: {}
+  agent-data: {}
+  agent-runtime-1: {}
+  agent-egress-log: {}

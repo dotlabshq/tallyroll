@@ -1,0 +1,161 @@
+/* Faturalar: the Yeni satış and Deftere işle panels, and the unposted-invoices card. The panels
+   build on the Yeni fiş classes (gb-entry, gb-entry-lines, gb-entry-block, gb-entry-sub). */
+
+/* A sale line: product, quantity, unit price, remove. */
+.gb-sale-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 120px 32px;
+  gap: 6px;
+  align-items: center;
+}
+.gb-sale-row.head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.gb-sale-row select,
+.gb-sale-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.gb-sale-row input.num {
+  text-align: right;
+}
+
+/* The package's problems: blocking in red, warnings in amber. */
+.gb-sale-problems {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+}
+.gb-sale-problems .crit {
+  color: var(--crit);
+}
+.gb-sale-problems .warn {
+  color: var(--warn);
+}
+
+/* The preview: totals, then the entry as it will be posted. */
+.gb-sale-preview {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gb-sale-totals {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  max-width: 320px;
+  margin-left: auto;
+}
+.gb-sale-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.gb-sale-totals dt {
+  color: var(--muted);
+}
+.gb-sale-totals dd {
+  margin: 0;
+}
+.gb-sale-entry {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.gb-sale-entry.partial .gb-sale-entry-row:not(.head) {
+  opacity: 0.6;
+}
+.gb-sale-entry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 110px;
+  gap: 6px;
+  align-items: baseline;
+}
+.gb-sale-entry-row.head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.gb-sale-entry-row.totals {
+  font-weight: 600;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 6px;
+}
+
+/* Deftere işle panel: the invoice's own lines. */
+.gb-post-lines ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.gb-post-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gb-post-inline {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+
+/* Deftere işlenmemiş faturalar. */
+.gb-unposted {
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+}
+.gb-unposted > li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.gb-unposted > li:last-child {
+  border-bottom: 0;
+}
+.gb-unposted > li.on {
+  background: var(--accent-soft);
+}
+.gb-unposted-head {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 100px 140px auto;
+  gap: 12px;
+  align-items: center;
+}
+.gb-unposted-act {
+  justify-self: end;
+}
+.gb-unposted-more {
+  padding: 0 16px 12px;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .gb-sale-row {
+    grid-template-columns: minmax(0, 1fr) 64px 96px 28px;
+  }
+  .gb-unposted-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "tallyroll-api", "runtimeExecutable": "just", "runtimeArgs": ["api"], "port": 4932 },
+    { "name": "tallyroll-app", "runtimeExecutable": "just", "runtimeArgs": ["app"], "port": 4933 }
+  ]
+}

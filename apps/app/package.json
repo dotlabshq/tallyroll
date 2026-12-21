@@ -1,0 +1,34 @@
+{
+  "name": "@tallyroll/app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port ${PORT:-4933}",
+    "build": "next build",
+    "start": "next start --port ${PORT:-4933}",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test 'lib/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@baseworks/agent": "0.1.1",
+    "@baseworks/agent-ui": "0.1.3",
+    "@baseworks/billing": "1.2.1",
+    "@baseworks/catalog": "1.0.1",
+    "@baseworks/customers": "0.8.1",
+    "@baseworks/invoice": "1.2.2",
+    "@baseworks/ledger": "1.1.3",
+    "@baseworks/pay": "1.1.1",
+    "@baseworks/ui": "0.3.0",
+    "@tallyroll/flows": "workspace:*",
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

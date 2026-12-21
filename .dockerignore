@@ -1,0 +1,13 @@
+# Docker build context for apps/app/Dockerfile and apps/api/Dockerfile (the repository root).
+**/node_modules
+**/.next
+**/.next-*
+**/dist
+**/*.tsbuildinfo
+.git
+.env
+.env.*
+selfhost/.env
+infra/agent
+docs/mock
+.data

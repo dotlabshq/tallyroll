@@ -1,0 +1,78 @@
+/* Abonelikler and Planlar (app/billing/page.tsx and its panels). Only what tallyroll.css lacks. */
+
+/* A plan's code and currency, fixed once it exists, above the edit form. */
+.gb-plan-fixed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-size: 14px;
+}
+.gb-plan-fixed small {
+  flex-basis: 100%;
+}
+
+/* The net and KDV under the price field. */
+.gb-plan-split {
+  display: block;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What a panel says about a plan or a subscription beyond its form. */
+.gb-plan-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gb-plan-facts dt {
+  opacity: 0.7;
+}
+.gb-plan-facts dd {
+  margin: 0;
+}
+
+.gb-plan-delete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Change plan and end, each its own block in the subscription panel. */
+.gb-sub-section {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.gb-sub-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* "Dönemi kapat" and the report of the last run under it. */
+.gb-close {
+  display: grid;
+  gap: 10px;
+}
+.gb-close-form {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gb-close-report ul {
+  margin: 6px 0 4px;
+  padding-left: 18px;
+}
+.gb-close-report li .num {
+  margin-left: 6px;
+}

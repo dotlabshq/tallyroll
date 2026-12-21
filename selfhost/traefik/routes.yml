@@ -1,0 +1,192 @@
+# The local gateway's routes, the same paths Flect will give tallyroll's services.
+#
+#   /auth/*      auth-service pages   (prefix → /ui)
+#   /org/*       org-service pages    (prefix → /ui)
+#   /account/*   iam-service pages    (prefix → /ui)
+#   /v1/auth/*   auth-service API     (prefix → /api)
+#   /v1/org/*    org-service API      (prefix → /api)
+#   /v1/iam/*    iam-service API      (prefix → /api)
+#   /v1/ledger/* ledger-service API   (prefix → /api)
+#   /v1/customers/* /v1/catalog/* /v1/pay/* /v1/invoice/* /v1/billing/*  their APIs (prefix → /api)
+#   /v1/mcp      tallyroll api (local process :4932), path kept
+#   /.well-known/oauth-authorization-server         auth's OAuth metadata (issuer = this origin)
+#   /.well-known/oauth-protected-resource/v1/mcp    the api's MCP metadata (RFC 9728)
+#   /app/*       tallyroll app (local process :4933, basePath /app)
+#   /            redirect to /app
+#
+# Nothing maps a service's internal /_ routes.
+http:
+  routers:
+    auth-pages:
+      rule: PathPrefix(`/auth`)
+      priority: 105
+      service: auth
+      middlewares: [strip-auth, to-ui]
+    org-pages:
+      rule: PathPrefix(`/org`)
+      priority: 104
+      service: org
+      middlewares: [strip-org, to-ui]
+    account-pages:
+      rule: PathPrefix(`/account`)
+      priority: 108
+      service: iam
+      middlewares: [strip-account, to-ui]
+    auth-api:
+      rule: PathPrefix(`/v1/auth`)
+      priority: 108
+      service: auth
+      middlewares: [strip-v1-auth, to-api]
+    org-api:
+      rule: PathPrefix(`/v1/org`)
+      priority: 107
+      service: org
+      middlewares: [strip-v1-org, to-api]
+    iam-api:
+      rule: PathPrefix(`/v1/iam`)
+      priority: 107
+      service: iam
+      middlewares: [strip-v1-iam, to-api]
+    ledger-api:
+      rule: PathPrefix(`/v1/ledger`)
+      priority: 110
+      service: ledger
+      middlewares: [strip-v1-ledger, to-api]
+    customers-api:
+      rule: PathPrefix(`/v1/customers`)
+      priority: 110
+      service: customers
+      middlewares: [strip-v1-customers, to-api]
+    catalog-api:
+      rule: PathPrefix(`/v1/catalog`)
+      priority: 110
+      service: catalog
+      middlewares: [strip-v1-catalog, to-api]
+    pay-api:
+      rule: PathPrefix(`/v1/pay`)
+      priority: 110
+      service: pay
+      middlewares: [strip-v1-pay, to-api]
+    invoice-api:
+      rule: PathPrefix(`/v1/invoice`)
+      priority: 110
+      service: invoice
+      middlewares: [strip-v1-invoice, to-api]
+    billing-api:
+      rule: PathPrefix(`/v1/billing`)
+      priority: 110
+      service: billing
+      middlewares: [strip-v1-billing, to-api]
+    # The agent behind the Asistan panel (decision 20; baseworks ADR 0008): agent-service's public
+    # listener only. Its API, the panel's socket, and the callback of a person's connect at auth.
+    # /runtime/* (the runtimes' listener) is never routed. Nothing answers until the `agent`
+    # profile runs.
+    agent-api:
+      rule: PathPrefix(`/v1/agent`)
+      priority: 110
+      service: agent
+      middlewares: [strip-v1-agent, to-api]
+    agent-ws:
+      rule: Path(`/agent/ws`)
+      priority: 112
+      service: agent
+    agent-oauth-callback:
+      rule: Path(`/oauth/callback`)
+      priority: 112
+      service: agent
+    mcp:
+      rule: PathPrefix(`/v1/mcp`)
+      priority: 107
+      service: api
+    oauth-as-metadata:
+      rule: Path(`/.well-known/oauth-authorization-server`)
+      priority: 140
+      service: auth
+      middlewares: [to-auth-as-metadata]
+    oauth-resource-metadata:
+      rule: Path(`/.well-known/oauth-protected-resource/v1/mcp`)
+      priority: 145
+      service: api
+    app:
+      rule: PathPrefix(`/app`)
+      priority: 104
+      service: app
+    root:
+      rule: Path(`/`)
+      priority: 2
+      service: app
+      middlewares: [to-app]
+
+  middlewares:
+    to-auth-as-metadata:
+      replacePath: { path: "/api/.well-known/oauth-authorization-server" }
+    strip-auth:
+      stripPrefix: { prefixes: ["/auth"] }
+    strip-org:
+      stripPrefix: { prefixes: ["/org"] }
+    strip-account:
+      stripPrefix: { prefixes: ["/account"] }
+    strip-v1-auth:
+      stripPrefix: { prefixes: ["/v1/auth"] }
+    strip-v1-org:
+      stripPrefix: { prefixes: ["/v1/org"] }
+    strip-v1-iam:
+      stripPrefix: { prefixes: ["/v1/iam"] }
+    strip-v1-ledger:
+      stripPrefix: { prefixes: ["/v1/ledger"] }
+    strip-v1-customers:
+      stripPrefix: { prefixes: ["/v1/customers"] }
+    strip-v1-catalog:
+      stripPrefix: { prefixes: ["/v1/catalog"] }
+    strip-v1-pay:
+      stripPrefix: { prefixes: ["/v1/pay"] }
+    strip-v1-invoice:
+      stripPrefix: { prefixes: ["/v1/invoice"] }
+    strip-v1-billing:
+      stripPrefix: { prefixes: ["/v1/billing"] }
+    strip-v1-agent:
+      stripPrefix: { prefixes: ["/v1/agent"] }
+    to-ui:
+      addPrefix: { prefix: "/ui" }
+    to-api:
+      addPrefix: { prefix: "/api" }
+    to-app:
+      redirectRegex: { regex: "^(https?://[^/]+)/$", replacement: "${1}/app", permanent: false }
+
+  services:
+    auth:
+      loadBalancer:
+        servers: [{ url: "http://auth:3000" }]
+    org:
+      loadBalancer:
+        servers: [{ url: "http://org:3000" }]
+    iam:
+      loadBalancer:
+        servers: [{ url: "http://iam:3000" }]
+    ledger:
+      loadBalancer:
+        servers: [{ url: "http://ledger:3000" }]
+    customers:
+      loadBalancer:
+        servers: [{ url: "http://customers:3000" }]
+    catalog:
+      loadBalancer:
+        servers: [{ url: "http://catalog:3000" }]
+    pay:
+      loadBalancer:
+        servers: [{ url: "http://pay:3000" }]
+    invoice:
+      loadBalancer:
+        servers: [{ url: "http://invoice:3000" }]
+    billing:
+      loadBalancer:
+        servers: [{ url: "http://billing:3000" }]
+    agent:
+      loadBalancer:
+        servers: [{ url: "http://agent:3031" }]
+    api:
+      loadBalancer:
+        servers: [{ url: "http://host.docker.internal:4932" }]
+    app:
+      loadBalancer:
+        servers: [{ url: "http://host.docker.internal:4933" }]
