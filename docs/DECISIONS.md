@@ -61,8 +61,8 @@ Numbered, newest last. A decision is reopened only with a new entry that says so
     Asked of baseworks (2026-11-19): shared React screens in `@baseworks/customers/ui` and ADR 0003
     amended to allow them; greenbar's screen is the first draft and is replaced by the import when
     it is published (docs/SHARED-SERVICE-REQUESTS.md).
-15. **One Defter module, under `/app/ledger`, and entries typed in the panel** (
-    2026-11-19): everything ledger-service keeps is one rail module with sub-items (Fişler,
+15. **One Defter module, under `/app/ledger`, and entries typed in the panel**
+    (2026-11-19): everything ledger-service keeps is one rail module with sub-items (Fişler,
     İşaretli fişler, Hesap planı, Yevmiye, Bilanço, Gelir tablosu, KDV, Dönemler) at
     `/app/ledger/{entries,accounts,reports,periods}`; the home page is Özet (`/app`). A person
     posts an entry in the right-hand panel on Fişler (`?panel=new`): account, debit or credit, a
@@ -70,8 +70,8 @@ Numbered, newest last. A decision is reopened only with a new entry that says so
     waits for the totals to agree; one id per draft so a double click posts once. ledger-service
     checks again (balance, accounts, currency, closed periods). A posted entry is corrected by
     "Ters kayıt" (a mirror entry; the original stays).
-16. **greenbar owns the posting rules for now, in one package, shaped to move** (
-    2026-11-20; amends 1 and 12). A one-person company must be able to say "we sold ABC the 20 USD
+16. **greenbar owns the posting rules for now, in one package, shaped to move**
+    (2026-11-20; amends 1 and 12). A one-person company must be able to say "we sold ABC the 20 USD
     package" or "ABC paid 500 TL", on the screen or to its agent, and have the invoice, the payment
     and the journal entry all exist. The rules that turn a sale or a payment into an entry
     (Turkey: 120 / 600 / 391, 102 / 120, advances to 340) live in `packages/flows`
@@ -132,8 +132,8 @@ Numbered, newest last. A decision is reopened only with a new entry that says so
     the person types, plans through the package's dry runs, asks at most one question, and records
     on confirmation; a real agent plugs into the same panel later, and the customer's own agent
     keeps using the MCP tools and `docs/agent/SKILL.md`.
-20. **The Asistan becomes a real agent: `agent-service` and `agent-runtime`** (
-    2026-11-20). The person's own Claude or Codex account runs sessions in a container that keeps
+20. **The Asistan becomes a real agent: `agent-service` and `agent-runtime`**
+    (2026-11-20). The person's own Claude or Codex account runs sessions in a container that keeps
     working when the browser is closed; the Asistan panel is its screen. Two parts, both shared
     (baseworks), so other products use them: `agent-service` is the control plane in the usual
     service shape (which organization has the agent on, its runtime, the session index, tickets,
@@ -151,8 +151,8 @@ Numbered, newest last. A decision is reopened only with a new entry that says so
     rule-based Asistan of decision 19 keeps working. Not built from flect-agents as it stands
     (board, hub, Crux and Matrix are not needed); its engine, ticket and sign-in code and Sinnect
     `develop`'s Codex code are the starting material. The contract is `docs/AGENT-SERVICE.md`.
-21. **The agent as built: baseworks ADR 0008, wired into greenbar for a trial** (
-    2026-11-21; amends 20). What differs from 20: the engine is Sinnect's, unchanged at a pinned
+21. **The agent as built: baseworks ADR 0008, wired into greenbar for a trial**
+    (2026-11-21; amends 20). What differs from 20: the engine is Sinnect's, unchanged at a pinned
     commit, with a bridge beside it (hub and board stay in the engine and are off in greenbar's
     profile; Matrix is out; Crux is how greenbar gives the agent its role and skill). Each person
     connects once, with their consent at auth-service, and agent-service keeps that grant: the
@@ -185,3 +185,14 @@ Numbered, newest last. A decision is reopened only with a new entry that says so
     pointed at the new ones. The repository folder (`projects/tallyroll`) and the local realm's
     compose project (`tallyroll-realm`, its volumes copied from `greenbar-realm_*`) followed on
     2026-11-27.
+23. **Books outside Turkey: a generic chart** (2026-12-21; amends 4). Plan:
+    `docs/plans/global-books.md`. Every country without its own pack keeps books under one
+    generic chart (assets, liabilities, equity, income, expenses; four-digit codes); statutory
+    charts of other countries come later, each as its own pack. Sales tax (VAT, GST, sales tax)
+    is rates the organization sets, on a collected and a paid account, with a generic summary and
+    no country filings. The functional currency is chosen when the books are opened and fixed after
+    the first entry. The app is English and Turkish, chosen per person. First market: English-
+    speaking small companies and freelancers in USD or EUR. The chart itself is ledger-service's
+    (a change requested there); tallyroll adds the `generic` pack, moves every THP code behind the
+    packs and lets `tallyroll_status` tell the agent each organization's chart, currency and rates.
+    Turkey stays exactly as it is.
