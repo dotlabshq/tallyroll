@@ -7,6 +7,8 @@ endpoint; the agent posts journal entries, imports bank statements and reads the
 person sees and checks the books in the tallyroll app. First release: Turkey (Tekdüzen Hesap
 Planı, mizan, kebir, yevmiye, KDV), TRY and USD.
 
+![A person tells their agent about a sale and its payment; the agent records both through tallyroll's MCP tools and the day's entries appear on the green-bar sheet, balanced.](docs/assets/tallyroll-example.svg)
+
 tallyroll writes no shared code. The books are **ledger-service**; sign-in, organizations, people
 and keys are **auth, org, iam**; invoices, payments, customers and the catalog will be the
 existing baseworks services. tallyroll is the product around them: the MCP server that composes

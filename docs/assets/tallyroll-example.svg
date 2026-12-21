@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="t d">
+  <title id="t">tallyroll in use</title>
+  <desc id="d">A person tells their agent about a sale and its payment. The agent records both through tallyroll's MCP tools, and the day's entries appear on the green-bar sheet, balanced at 72,000.00 TRY on each side.</desc>
+  <style>
+    .bg { fill: #e9e5d9 } .card { fill: #fbf9f2; stroke: #cdd6c6 } .band { fill: #e5efdf }
+    .ink { fill: #1f2a22 } .soft { fill: #5a675d } .pencil { fill: #8d968e } .rule { stroke: #cdd6c6 }
+    .green { fill: #2e7a4c } .wash { fill: rgba(46,122,76,.12) } .on-green { fill: #fff }
+    .you { fill: #f1eee4; stroke: #cdd6c6 } .tool { fill: #f4f7f1; stroke: #cdd6c6 }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px }
+    .small { font-size: 12px } .label { font-size: 11px; letter-spacing: .08em }
+    .b { font-weight: 600 } .num { text-anchor: end }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0a0e0c } .card { fill: #0f1913; stroke: #243629 } .band { fill: #14231a }
+      .ink { fill: #dce7de } .soft { fill: #9caea1 } .pencil { fill: #6d7d72 } .rule { stroke: #243629 }
+      .green { fill: #4fae74 } .wash { fill: rgba(79,174,116,.14) } .on-green { fill: #06120a }
+      .you { fill: #16211a; stroke: #243629 } .tool { fill: #122019; stroke: #243629 }
+    }
+  </style>
+
+  <rect class="bg" width="960" height="520" rx="12"/>
+
+  <!-- Left: the conversation with the agent -->
+  <rect class="card" x="24" y="24" width="440" height="472" rx="10"/>
+  <text class="label pencil" x="48" y="56">YOUR AGENT · CLAUDE, OVER MCP</text>
+
+  <rect class="you" x="128" y="76" width="312" height="72" rx="10"/>
+  <text class="ink" x="144" y="102">We invoiced Acme 30,000 TL plus KDV.</text>
+  <text class="ink" x="144" y="124">They paid it into Garanti today.</text>
+  <text class="small pencil" x="424" y="140" text-anchor="end">you</text>
+
+  <rect class="tool" x="48" y="168" width="392" height="44" rx="8"/>
+  <circle class="green" cx="68" cy="190" r="5"/>
+  <text class="mono ink" x="84" y="187">tallyroll_record_sale</text>
+  <text class="small soft" x="84" y="204">Acme Ltd. · invoice 148 · 36,000.00 TRY incl. KDV</text>
+
+  <rect class="tool" x="48" y="222" width="392" height="44" rx="8"/>
+  <circle class="green" cx="68" cy="244" r="5"/>
+  <text class="mono ink" x="84" y="241">tallyroll_record_payment</text>
+  <text class="small soft" x="84" y="258">invoice 148 · Garanti TRY · 36,000.00</text>
+
+  <text class="ink" x="48" y="300">Done. Invoice 148 is recorded and paid:</text>
+  <text class="ink" x="48" y="322">two entries, and today balances. Acme</text>
+  <text class="ink" x="48" y="344">owes nothing now.</text>
+
+  <line class="rule" x1="48" y1="376" x2="440" y2="376"/>
+  <text class="label pencil" x="48" y="404">CONNECT</text>
+  <text class="mono soft" x="48" y="430">claude mcp add --transport http \</text>
+  <text class="mono soft" x="64" y="450">tallyroll https://tallyroll.app/v1/mcp</text>
+  <text class="small pencil" x="48" y="476">or your own server: selfhost/ in this repository</text>
+
+  <!-- Right: the day on the green-bar sheet -->
+  <rect class="card" x="488" y="24" width="448" height="472" rx="10"/>
+  <text class="label pencil" x="512" y="56">THE BOOKS · TALLYROLL APP</text>
+  <text class="ink b" x="512" y="86">12 November 2026</text>
+  <rect class="wash" x="808" y="70" width="104" height="24" rx="12"/>
+  <text class="small green b" x="860" y="86" text-anchor="middle">balanced ✓</text>
+
+  <text class="label pencil" x="512" y="122">ACCOUNT</text>
+  <text class="label pencil num" x="820" y="122">DEBIT</text>
+  <text class="label pencil num" x="912" y="122">CREDIT</text>
+  <line class="rule" x1="512" y1="132" x2="912" y2="132"/>
+
+  <!-- Sale -->
+  <rect class="band" x="500" y="140" width="424" height="108" rx="4"/>
+  <text class="small soft b" x="512" y="160">Sale · invoice 148 · Acme Ltd.</text>
+  <text class="mono pencil" x="512" y="184">120.01</text><text class="ink" x="574" y="184">Acme Ltd.</text>
+  <text class="mono ink num" x="820" y="184">36,000.00</text>
+  <text class="mono pencil" x="512" y="210">600.01</text><text class="ink" x="574" y="210">Consulting revenue</text>
+  <text class="mono ink num" x="912" y="210">30,000.00</text>
+  <text class="mono pencil" x="512" y="236">391.01</text><text class="ink" x="574" y="236">KDV collected 20%</text>
+  <text class="mono ink num" x="912" y="236">6,000.00</text>
+
+  <!-- Payment -->
+  <text class="small soft b" x="512" y="276">Payment received · Garanti</text>
+  <text class="mono pencil" x="512" y="300">102.01</text><text class="ink" x="574" y="300">Garanti TRY</text>
+  <text class="mono ink num" x="820" y="300">36,000.00</text>
+  <text class="mono pencil" x="512" y="326">120.01</text><text class="ink" x="574" y="326">Acme Ltd.</text>
+  <text class="mono ink num" x="912" y="326">36,000.00</text>
+
+  <line class="rule" x1="512" y1="346" x2="912" y2="346"/>
+  <text class="ink b" x="574" y="372">Day total</text>
+  <text class="mono ink num b" x="820" y="372">72,000.00</text>
+  <text class="mono ink num b" x="912" y="372">72,000.00</text>
+
+  <line class="rule" x1="512" y1="404" x2="912" y2="404"/>
+  <text class="small soft" x="512" y="432">The agent posts; you read and check. Reports (mizan,</text>
+  <text class="small soft" x="512" y="452">kebir, yevmiye, KDV) come from the same entries.</text>
+  <text class="small pencil" x="512" y="476">Amounts in TRY · example data</text>
+</svg>
