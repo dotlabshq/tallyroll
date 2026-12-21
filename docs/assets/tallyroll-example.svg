@@ -26,7 +26,7 @@
 
   <rect class="you" x="128" y="76" width="312" height="72" rx="10"/>
   <text class="ink" x="144" y="102">We invoiced Acme 30,000 TL plus KDV.</text>
-  <text class="ink" x="144" y="124">They paid it into Garanti today.</text>
+  <text class="ink" x="144" y="124">They paid it into the bank today.</text>
   <text class="small pencil" x="424" y="140" text-anchor="end">you</text>
 
   <rect class="tool" x="48" y="168" width="392" height="44" rx="8"/>
@@ -37,7 +37,7 @@
   <rect class="tool" x="48" y="222" width="392" height="44" rx="8"/>
   <circle class="green" cx="68" cy="244" r="5"/>
   <text class="mono ink" x="84" y="241">tallyroll_record_payment</text>
-  <text class="small soft" x="84" y="258">invoice 148 · Garanti TRY · 36,000.00</text>
+  <text class="small soft" x="84" y="258">invoice 148 · Main bank TRY · 36,000.00</text>
 
   <text class="ink" x="48" y="300">Done. Invoice 148 is recorded and paid:</text>
   <text class="ink" x="48" y="322">two entries, and today balances. Acme</text>
@@ -72,8 +72,8 @@
   <text class="mono ink num" x="912" y="236">6,000.00</text>
 
   <!-- Payment -->
-  <text class="small soft b" x="512" y="276">Payment received · Garanti</text>
-  <text class="mono pencil" x="512" y="300">102.01</text><text class="ink" x="574" y="300">Garanti TRY</text>
+  <text class="small soft b" x="512" y="276">Payment received · Main bank</text>
+  <text class="mono pencil" x="512" y="300">102.01</text><text class="ink" x="574" y="300">Main bank TRY</text>
   <text class="mono ink num" x="820" y="300">36,000.00</text>
   <text class="mono pencil" x="512" y="326">120.01</text><text class="ink" x="574" y="326">Acme Ltd.</text>
   <text class="mono ink num" x="912" y="326">36,000.00</text>
