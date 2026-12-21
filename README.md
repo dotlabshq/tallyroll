@@ -2,7 +2,7 @@
 
 MCP-first plain-text accounting for organizations whose AI agent keeps the books.
 
-A person gives their agent (Claude Code, Claude Desktop, any MCP client) tallyroll's MCP
+A person gives their AI (Claude, ChatGPT, Codex, Gemini CLI, Cursor, VS Code or any MCP client) tallyroll's MCP
 endpoint; the agent posts journal entries, imports bank statements and reads the reports. The
 person sees and checks the books in the tallyroll app. First release: Turkey (Tekdüzen Hesap
 Planı, mizan, kebir, yevmiye, KDV), TRY and USD.
@@ -39,6 +39,8 @@ claude mcp add --transport http tallyroll http://localhost:4931/v1/mcp
 ```
 
 and in Claude Code `/mcp` → tallyroll → Authenticate (choose the organization, read and write).
+Other clients take the same URL as a Streamable HTTP MCP server with OAuth; the steps for each
+are on [tallyroll.app/docs/connect](https://tallyroll.app/docs/connect).
 Details, ports and what was verified: [docs/LOCAL.md](docs/LOCAL.md).
 
 ## Repository map

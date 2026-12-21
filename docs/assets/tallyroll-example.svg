@@ -22,7 +22,7 @@
 
   <!-- Left: the conversation with the agent -->
   <rect class="card" x="24" y="24" width="440" height="472" rx="10"/>
-  <text class="label pencil" x="48" y="56">YOUR AGENT · CLAUDE, OVER MCP</text>
+  <text class="label pencil" x="48" y="56">YOUR AI · ANY MCP CLIENT</text>
 
   <rect class="you" x="128" y="76" width="312" height="72" rx="10"/>
   <text class="ink" x="144" y="102">We invoiced Acme 30,000 TL plus KDV.</text>
@@ -45,8 +45,8 @@
 
   <line class="rule" x1="48" y1="376" x2="440" y2="376"/>
   <text class="label pencil" x="48" y="404">CONNECT</text>
-  <text class="mono soft" x="48" y="430">claude mcp add --transport http \</text>
-  <text class="mono soft" x="64" y="450">tallyroll https://tallyroll.app/v1/mcp</text>
+  <text class="soft" x="48" y="430">Claude, ChatGPT, Codex, Gemini, Cursor, VS Code:</text>
+  <text class="mono ink" x="48" y="452">https://tallyroll.app/v1/mcp</text>
   <text class="small pencil" x="48" y="476">or your own server: selfhost/ in this repository</text>
 
   <!-- Right: the day on the green-bar sheet -->
