@@ -241,13 +241,13 @@ const supplierPaymentPlanOut = (plan: SupplierPaymentPlan | null, problems: Prob
 /** How many rows tallyroll_status reads for a count: one page, never more. A count that fills it is "at least". */
 export const STATUS_PAGE = 200
 
-/** A read that a ledger not there for this organization (404) or not allowed (403) answers with null. */
+/** A read that a ledger not there for this organization (404) answers with null. */
 async function ledgerOrNull<T>(p: Promise<T>): Promise<T | null> {
   try {
     return await p
   } catch (e) {
     const status = typeof e === 'object' && e !== null ? (e as { status?: unknown }).status : undefined
-    if (status === 403 || status === 404) return null
+    if (status === 404) return null
     throw e
   }
 }
@@ -287,8 +287,8 @@ export function tallyrollTools(): McpTool<TallyrollMcpClients>[] {
       title: 'Where the books stand (call this first)',
       description:
         'One call to make first in a conversation: says whether the organization keeps books and what is waiting. Returns `books` (`open`: the chart of accounts is loaded, sales and payments get journal entries and expenses can be recorded; `off`: no chart, so a sale is only its invoice and a payment only its payment, there is no entry, the expense and supplier-payment tools are refused with `books_off`, and nothing about accounts should be asked of the person), ' +
-        '`functional_currency` (what the books count in, TRY unless set; null when the ledger is not reachable for this organization), `country` (the rule pack, TR), and `counts`: `open_invoices` (issued and not fully paid) and `flagged_entries` (entries posted with something undecided, for the accountant). ' +
-        'Each count reads one page of at most 200; a count named in `at_least` filled its page and may be higher. Invoices with no journal entry are not counted here (that needs every invoice read): call tallyroll_unposted_invoices when the person asks about them. Read only.',
+        '`functional_currency` (what the books count in, TRY unless set; null when the organization has no ledger), `country` (the rule pack, TR), and `counts`: `open_invoices` (issued and not fully paid) and `flagged_entries` (entries posted with something undecided, for the accountant). ' +
+        'Each count reads one page of at most 200; a count named in `at_least` filled its page and may be higher. Invoices with no journal entry are not counted here (that needs every invoice read): call tallyroll_unposted_invoices when the person asks about them. An error `ledger_refused` means the ledger refused access, not that the books are off: record nothing and tell the person. Read only.',
       input: z.object({}),
       access: 'read',
       run: async (ctx: Ctx) => {

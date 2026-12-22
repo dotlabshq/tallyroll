@@ -12,8 +12,8 @@ import type { Ctx } from './server'
 const slot = cache((_orgId: string): { open?: Promise<boolean> } => ({}))
 
 /**
- * Whether the organization's books are open. A ledger that does not answer, or answers 404 / 403
- * for the chart, is "not open" (the package's rule). Any other error (a 500) is taken as "open":
+ * Whether the organization's books are open. A ledger that answers 404 for the chart is "not open"
+ * (the package's rule). Any other error (a refusal, a 500, no answer) is taken as "open":
  * the screens then show the ledger's own error as they did before, instead of the menu and every
  * page failing on it.
  */

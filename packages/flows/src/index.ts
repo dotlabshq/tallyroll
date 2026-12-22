@@ -31,7 +31,7 @@ export { planExpense, expenseEntryId, type ExpenseInput, type ExpenseLine } from
 export { planSupplierPayment, supplierPaymentEntryId, type SupplierPaymentInput } from './supplier-payment.ts'
 
 export {
-  booksOpen, recordSale, recordPayment, postInvoice, unpostedInvoices, bookedValue, invoicePaymentReference,
+  LedgerRefused, booksOpen, recordSale, recordPayment, postInvoice, unpostedInvoices, bookedValue, invoicePaymentReference,
   prepareSale, preparePayment, prepareExpense, recordExpense, prepareSupplierPayment, recordSupplierPayment,
   type FlowClients, type SupplierPaymentClients, type LedgerPort, type LedgerBalancePort, type CustomersPort, type CatalogPort, type InvoicePort, type PayPort, type PaymentLike,
   type RecordSaleInput, type RecordSaleLine, type SaleResult, type PreparedSale,

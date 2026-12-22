@@ -6,8 +6,8 @@ import { planExpense } from './expense.ts'
 import { tr } from './packs/tr.ts'
 import { planPayment } from './payment.ts'
 import {
-  booksOpen, postInvoice, prepareExpense, preparePayment, prepareSale, prepareSupplierPayment, recordExpense, recordPayment, recordSale,
-  recordSupplierPayment, unpostedInvoices, type RecordPaymentInput, type RecordSaleInput,
+  LedgerRefused, booksOpen, postInvoice, prepareExpense, preparePayment, prepareSale, prepareSupplierPayment, recordExpense, recordPayment, recordSale,
+  recordSupplierPayment, unpostedInvoices, voidSale, type RecordPaymentInput, type RecordSaleInput,
 } from './run.ts'
 import { planInvoiceEntry, planSale } from './sale.ts'
 import { planSupplierPayment } from './supplier-payment.ts'
@@ -38,13 +38,27 @@ describe('booksOpen', () => {
     assert.equal(await booksOpen(f.clients), true)
   })
 
-  it('a ledger that is not there or refuses counts as not open; one that does not answer, or fails, is an error', async () => {
+  it('a ledger that is not there counts as not open; one that refuses, does not answer or fails is an error', async () => {
     assert.equal(await booksOpen(setup({ ledger: 'absent' }).clients), false)
-    assert.equal(await booksOpen(setup({ ledger: 'forbidden' }).clients), false)
+    await assert.rejects(booksOpen(setup({ ledger: 'forbidden' }).clients), LedgerRefused)
     const down = { accounts: async () => { throw new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }) } }
     await assert.rejects(booksOpen({ ledger: down }), /fetch failed/)
     const broken = { accounts: async () => { throw Object.assign(new Error('internal'), { status: 500 }) } }
     await assert.rejects(booksOpen({ ledger: broken }), /internal/)
+  })
+})
+
+describe('a ledger that refuses (403)', () => {
+  it('stops a sale, a payment and a void before anything is written', async () => {
+    const f = setup({ ledger: 'forbidden' })
+    const refused = (e: unknown) => e instanceof LedgerRefused && e.code === 'ledger_refused' && e.status === 403
+    await assert.rejects(recordSale(f.clients, saleInput), refused)
+    const raised = f.raiseInvoice(newco, 'TRY', [{ description: plain.name, quantity: 2, unit_price_cents: 50000, product_id: plain.id }])
+    const before = f.writes.length
+    await assert.rejects(recordPayment(f.clients, payInput), refused)
+    await assert.rejects(voidSale(f.clients, { invoice: raised.id, reason: 'yanlış' }), refused)
+    assert.equal(f.writes.length, before)
+    assert.equal(f.invoices.get(raised.id)!.status, 'finalized')
   })
 })
 
@@ -244,7 +258,7 @@ describe('what needs the books', () => {
     assert.equal(r.problems[0]!.blocking, true)
     assert.equal(r.entry, null)
     assert.deepEqual(await unpostedInvoices(f.clients), [])
-    assert.deepEqual(await unpostedInvoices(setup({ ledger: 'forbidden' }).clients), [])
+    await assert.rejects(unpostedInvoices(setup({ ledger: 'forbidden' }).clients), LedgerRefused)
     assert.deepEqual(f.writes, [])
   })
 

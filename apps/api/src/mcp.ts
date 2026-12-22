@@ -49,6 +49,7 @@ export const INSTRUCTIONS = [
   'When something is undecided (the right account, a missing document), post to the suspense account (136.99 for an unexplained payment, 336.99 for an unexplained receipt) and set `flagged: true` with a `todo`, rather than guessing.',
   'The books are in TRY (the functional currency). A USD movement is a line with `currency: "USD"`, `amount` in cents and `rate` as a decimal string (e.g. "34.25"), and `debit`/`credit` still in kuruş; the TRY side must balance. 100.02 and 102.02 are USD accounts and take only USD lines.',
   'When importing a bank statement, pass its closing balance (`closing_balance`, `closing_date`) so the books are checked against the bank; use ledger_assert_balance for any other balance you know.',
+  'Send a long bank statement in parts, one ledger_import_statement call per month or per bank statement (at most 1000 movements and 256 KB a call), each part with its own `statement_ref`. On a retry send the same parts again with the same refs: a line without the bank\'s own ref is known by its `statement_ref` and its place in the call, so splitting the same statement another way records it twice.',
   'A closed period refuses entries dated inside it (period_closed): post a correction in an open period instead. Closing a period is normally the person\'s step.',
   'Check the books with ledger_trial_balance (mizan); it must balance.',
   'Loading the chart of accounts is the person\'s step in the tallyroll app, not a tool.',

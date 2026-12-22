@@ -138,25 +138,37 @@ async function openAccounts(clients: FlowClients, customer: CustomerLike, open: 
   return clients.customers.update(customer.id, { metadata: withCustomerAccounts(customer.metadata, [...have, ...add]) })
 }
 
+/** The ledger answered 403 for the chart: whether the organization keeps books is not known. */
+export class LedgerRefused extends Error {
+  readonly code = 'ledger_refused'
+  readonly status = 403
+  constructor(cause?: unknown) {
+    super('the ledger refused to show this organization\'s chart of accounts, so it is not known whether it keeps books; nothing was written. Check the person\'s role in the organization, or try again later', { cause })
+    this.name = 'LedgerRefused'
+  }
+}
+
 /**
- * The chart, or null when the organization has no ledger to read it from (it answers 403 or 404).
- * Any other error is thrown, a ledger that does not answer included: a network blip must stop a
- * sale, not quietly raise its invoice without the entry.
+ * The chart, or null when the organization has no ledger to read it from (it answers 404). Any
+ * other error is thrown, a refusal (403, `LedgerRefused`) and a ledger that does not answer
+ * included: neither says there are no books, and must stop a sale, not quietly raise its invoice
+ * without the entry.
  */
 async function readChart(ledger: Pick<LedgerPort, 'accounts'>): Promise<ChartAccount[] | null> {
   try {
     return await ledger.accounts()
   } catch (e) {
     const status = typeof e === 'object' && e !== null ? (e as { status?: unknown }).status : undefined
-    if (status === 403 || status === 404) return null
+    if (status === 404) return null
+    if (status === 403) throw new LedgerRefused(e)
     throw e
   }
 }
 
 /**
  * Whether the organization's books are open: its chart of accounts holds at least one account.
- * There is no other switch. A ledger that answers 404 or 403 for the chart counts as not open; any
- * other error is thrown, one that does not answer included.
+ * There is no other switch. A ledger that answers 404 for the chart counts as not open; any other
+ * error is thrown, a refusal (`LedgerRefused`) and one that does not answer included.
  */
 export async function booksOpen(clients: { ledger: Pick<LedgerPort, 'accounts'> }): Promise<boolean> {
   return ((await readChart(clients.ledger)) ?? []).length > 0
@@ -394,8 +406,9 @@ export async function voidSale(clients: FlowClients, input: VoidSaleInput): Prom
     return { invoice: inv, reversal: null, problems: [missing('invoice_has_payments', `invoice ${invoiceNo(inv) ?? inv.id} has payments on it; undo them before voiding it`, { invoice_id: inv.id })] }
   }
   const reason = input.reason.trim()
-  const voided = inv.status === 'void' ? inv : await clients.invoice.void(inv.id, reason)
+  // Before the void: a ledger that refuses or does not answer must not leave the entry behind.
   const { open } = await books(clients)
+  const voided = inv.status === 'void' ? inv : await clients.invoice.void(inv.id, reason)
   if (!open) return { invoice: voided, reversal: null, problems: [] }
   const entry = await orNull(clients.ledger.entry(saleEntryId(inv.id)))
   if (!entry) {

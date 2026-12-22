@@ -373,6 +373,14 @@ describe('with the books not open', () => {
     assert.equal(f.writes.length, writes, 'read only')
   })
 
+  it('a ledger that refuses is an error, never books off', async () => {
+    const f = fakes({ chart: [], customers: [abc], products: [pkg], ledger: 'forbidden' })
+    for (const [name, args] of [['tallyroll_status', {}], ['tallyroll_plan_sale', { customer: sale.customer, lines: sale.lines, price_includes_vat: false, currency: 'TRY', date: sale.date }], ['tallyroll_record_sale', sale]] as const) {
+      await assert.rejects(call(f, name, args), (e: { code?: string; status?: number }) => e.code === 'ledger_refused' && e.status === 403, name)
+    }
+    assert.deepEqual(f.writes, [])
+  })
+
   it('a sale raises and finalizes the invoice, posts no entry, and says books_off without blocking', async () => {
     const f = noBooks()
     const plan = await call(f, 'tallyroll_plan_sale', saleQuestion)

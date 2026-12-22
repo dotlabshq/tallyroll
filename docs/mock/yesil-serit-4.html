@@ -1173,7 +1173,7 @@ var CARIS = [
   {id:'vd',       name:'Vergi dairesi',      kind:'k', cur:'TL',  code:'360', accName:'360 Ödenecek vergi ve fonlar'}
 ];
 var CMAP = {}; CARIS.forEach(function(c){ CMAP[c.id] = c; c.reminded = null; });
-var VKN = {lodos:'6080412235', mhl:'6190377410', abc:'0012938845', kuzey:'5470021196', ege:'3250918804', camlica:'2110457731', pera:'7010286659', hetzner:'DE812871812', namesilo:'US-46-2349817', kira:'27845516620', smmm:'1140873302', sgk:'—', vd:'—'};
+var VKN = {lodos:'6080412235', mhl:'6190377410', abc:'0012938845', kuzey:'5470021196', ege:'3250918804', camlica:'2110457731', pera:'7010286650', hetzner:'DE812871812', namesilo:'US-46-2349817', kira:'27845516620', smmm:'1140873302', sgk:'—', vd:'—'};
 var MAIL = {lodos:'muhasebe@lodosmedya.com', mhl:'finans@mhlyonetim.com', abc:'billing@abcyazilim.com', kuzey:'odeme@kuzeydanismanlik.com', ege:'muhasebe@egetekstil.com.tr', camlica:'info@camlicabasim.com', pera:'siparis@perakitap.com', hetzner:'billing@hetzner.example', namesilo:'support@namesilo.example', kira:'nur.demir@example.com', smmm:'selin@aydogansmmm.com', sgk:'', vd:''};
 CARIS.forEach(function(c){ c.vkn = VKN[c.id] || ''; c.email = MAIL[c.id] || ''; });
 var KIND = {m:'müşteri', t:'tedarikçi', k:'devlet'};

@@ -109,7 +109,7 @@ services:
       IAM_SERVICE_URL: http://iam:3000
       ORG_SERVICE_URL: http://org:3000
       # Every service that calls auth as itself (/service-token).
-      AUTH_SERVICE_CLIENTS: iam:${IAM_AUTH_SECRET},org-service:${ORG_AUTH_SECRET},ledger:${LEDGER_AUTH_SECRET},customers:${CUSTOMERS_AUTH_SECRET},catalog:${CATALOG_AUTH_SECRET},pay:${PAY_AUTH_SECRET},invoice:${INVOICE_AUTH_SECRET},billing:${BILLING_AUTH_SECRET},tallyroll-api:${TALLYROLL_API_AUTH_SECRET},agent:${AGENT_AUTH_SECRET:-unset-run-secrets-sh}
+      AUTH_SERVICE_CLIENTS: iam:${IAM_AUTH_SECRET},org-service:${ORG_AUTH_SECRET},ledger:${LEDGER_AUTH_SECRET},customers:${CUSTOMERS_AUTH_SECRET},catalog:${CATALOG_AUTH_SECRET},pay:${PAY_AUTH_SECRET},invoice:${INVOICE_AUTH_SECRET},billing:${BILLING_AUTH_SECRET},tallyroll-api:${TALLYROLL_API_AUTH_SECRET},agent:${AGENT_AUTH_SECRET:?run selfhost/secrets.sh}
       AUTH_MCP_RESOURCES: ${TALLYROLL_ORIGIN:-http://localhost:4931}/v1/mcp
       AUTH_OAUTH_EXCHANGERS: tallyroll-api
       # agent-service connects a person to tallyroll's MCP server with their consent
@@ -247,20 +247,20 @@ services:
       PORT: "3031"
       AGENT_RUNTIME_PORT: "3032"
       FOLDBASE_URL: http://foldbase:3001
-      FOLDBASE_TOKEN: ${AGENT_FOLDBASE_TOKEN:-}
+      FOLDBASE_TOKEN: ${AGENT_FOLDBASE_TOKEN:?run selfhost/secrets.sh}
       AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
       AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
       AUTH_AUDIENCE: tallyroll
       AUTH_URL: http://auth:3000/api
       ORG_SERVICE_URL: http://org:3000
       AGENT_SERVICE_CLIENT_ID: agent
-      AGENT_SERVICE_CLIENT_SECRET: ${AGENT_AUTH_SECRET:-}
+      AGENT_SERVICE_CLIENT_SECRET: ${AGENT_AUTH_SECRET:?run selfhost/secrets.sh}
       # Connections (sealed refresh tokens), handles, used tickets: on the agent-data volume.
       AGENT_DB_URL: file:/data/agent.db
-      AGENT_ENCRYPT_KEY: ${AGENT_ENCRYPT_KEY:-}
-      AGENT_TICKET_KEY: ${AGENT_TICKET_KEY:-}
+      AGENT_ENCRYPT_KEY: ${AGENT_ENCRYPT_KEY:?run selfhost/secrets.sh}
+      AGENT_TICKET_KEY: ${AGENT_TICKET_KEY:?run selfhost/secrets.sh}
       # One runtime in this deployment; each has its own id and token.
-      AGENT_RUNTIMES: rt-1:${AGENT_RUNTIME_TOKEN:-}
+      AGENT_RUNTIMES: rt-1:${AGENT_RUNTIME_TOKEN:?run selfhost/secrets.sh}
       # service id : app. tallyroll-api may register and read the profile of app tallyroll.
       AGENT_PROFILE_REGISTRARS: tallyroll-api:tallyroll
       AGENT_ALLOWED_ORIGINS: ${TALLYROLL_ORIGIN:-http://localhost:4931}
@@ -273,7 +273,7 @@ services:
       # Everything public stays public (issuer, authorize URL); what this service itself fetches
       # (discovery, token, revoke, keys) goes to the gateway by its name inside the realm, since
       # the local origin is localhost.
-      AGENT_OAUTH_PRIVATE_KEY: ${AGENT_OAUTH_PRIVATE_KEY:-}
+      AGENT_OAUTH_PRIVATE_KEY: ${AGENT_OAUTH_PRIVATE_KEY:?run selfhost/secrets.sh}
       AGENT_OAUTH_KID: agent-1
       AGENT_AUTH_ISSUER: ${TALLYROLL_ORIGIN:-http://localhost:4931}
       AGENT_AUTH_INTERNAL_URL: http://gateway:4931
@@ -311,7 +311,7 @@ services:
     depends_on: [agent, agent-egress]
     environment:
       RUNTIME_ID: rt-1
-      RUNTIME_TOKEN: ${AGENT_RUNTIME_TOKEN:-}
+      RUNTIME_TOKEN: ${AGENT_RUNTIME_TOKEN:?run selfhost/secrets.sh}
       AGENT_SERVICE_URL: ws://agent:3032/runtime/ws
       # tallyroll's role and skill, in Crux layout (infra/agent/crux).
       CRUX_BUNDLE_DIR: /crux-bundle
