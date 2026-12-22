@@ -43,6 +43,9 @@ Other clients take the same URL as a Streamable HTTP MCP server with OAuth; the 
 are on [tallyroll.app/docs/connect](https://tallyroll.app/docs/connect).
 Details, ports and what was verified: [docs/LOCAL.md](docs/LOCAL.md).
 
+After an update, run `just realm-secrets` again before `just realm`: it keeps your values and adds
+any new secret. What changed: [CHANGELOG.md](CHANGELOG.md).
+
 ## Repository map
 
 ```
